@@ -14,7 +14,7 @@ val dartDefines = providers.gradleProperty("dart-defines").orNull.orEmpty()
     }
 val edition = dartDefines["EDITION"]
     ?: if (dartDefines["ALL_SOURCES"] == "true") "all" else "hongguo"
-val appLabel = "My Drama"
+val appLabel = "短剧"
 // 0.9.0：三版改为各自独立的包名，避免与其它同源应用（如「绿果酱」）冲突，并允许三版共存。
 val appId = when (edition) {
     "all" -> "com.zhenguojian.app"
