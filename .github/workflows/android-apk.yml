@@ -1,3 +1,4 @@
+
 name: Build My Drama APK
 
 on:
@@ -20,14 +21,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.1'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
           packages: platform-tools
-        
+
       - name: Install Android NDK
         run: sdkmanager "ndk;28.2.13676358"
 
@@ -38,18 +47,20 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Check Flutter
-        run: flutter doctor -v
+      - name: Check toolchain
+        run: |
+          java -version
+          go version
+          python3 --version
+          flutter --version
 
-      - name: Get dependencies
-        run: flutter pub get
+      - name: Build complete Android package
+        run: |
+          python3 scripts/build_android.py --abi arm64-v8a --edition all
 
-      - name: Build APK
-        run: flutter build apk --release
-
-      - name: Upload APK
+      - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
           name: My-Drama-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: dist/android/*.apk
           if-no-files-found: error
